@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Vault · EX-03 Green Economy</title>
+  <style>
+    :root {
+      --bg:           #060c1a;
+      --bg-2:         #0c1426;
+      --surface:      #131e35;
+      --surface-2:    #1a2842;
+      --surface-3:    #213152;
+      --border:       #243250;
+      --border-2:     #344669;
+      --text:         #f0f4fa;
+      --text-muted:   #9aafce;
+      --text-dim:     #5e7396;
+      --green:        #10b981;
+      --green-2:      #34d399;
+      --green-dim:    rgba(16, 185, 129, 0.13);
+      --green-glow:   rgba(16, 185, 129, 0.35);
+      --green-dark:   #059669;
+      --amber:        #f59e0b;
+      --red:          #ef4444;
+      --gold:         #facc15;
+      --radius:       14px;
+      --radius-sm:    8px;
+      --shadow-lg:    0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    /* Ambient background */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 20% 0%, rgba(16,185,129,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 100% 100%, rgba(56,189,248,0.06) 0%, transparent 60%),
+        var(--bg);
+    }
+
+    /* ── Screen container ── */
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      opacity: 0;
+      transition: opacity 350ms ease;
+      z-index: 1;
+    }
+    .screen.active   { display: flex; }
+    .screen.visible  { opacity: 1; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      background: var(--green);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.875rem 2rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: all 200ms;
+      min-height: 52px;
+      user-select: none;
+      box-shadow: 0 4px 20px rgba(16,185,129,0.25);
+    }
+    .btn:hover {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(16,185,129,0.4), 0 0 30px rgba(16,185,129,0.3);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled {
+      background: var(--surface-2);
+      color: var(--text-dim);
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-2);
+      box-shadow: none;
+    }
+    .btn-ghost:hover {
+      background: var(--surface);
+      border-color: var(--green);
+      color: var(--text);
+      box-shadow: none;
+      transform: none;
+    }
+    .btn .arrow {
+      transition: transform 200ms;
+    }
+    .btn:hover .arrow { transform: translateX(3px); }
+
+    /* ══════════════════════════════════════════════════
+       SCREEN 1 — TITLE
+    ══════════════════════════════════════════════════ */
+    #screen-1 {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 720px;
+    }
+
+    .title-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--green);
+      font-weight: 700;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+    .title-eyebrow .dot {
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.5; transform: scale(1.4); }
+    }
+
+    .title-logo {
+      font-size: clamp(3rem, 10vw, 6.5rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      line-height: 0.95;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(180deg, #fff 0%, #b3c1d9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .title-logo em {
+      background: linear-gradient(180deg, var(--green-2) 0%, var(--green) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-style: normal;
+    }
+
+    .title-subtitle {
+      font-size: 0.85rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 2.5rem;
+    }
+
+    .title-rule {
+      width: 60px;
+      height: 2px;
+      background: var(--green);
+      margin: 0 auto 2.5rem;
+      position: relative;
+    }
+    .title-rule::before, .title-rule::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+    .title-rule::before { left: -16px; }
+    .title-rule::after  { right: -16px; }
+
+    .title-tagline {
+      font-size: clamp(1.1rem, 2.4vw, 1.55rem);
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.5;
+      margin-bottom: 3rem;
+      max-width: 600px;
+    }
+    .title-tagline strong {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .title-meta {
+      margin-top: 2.5rem;
+      display: flex;
+      gap: 2rem;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .title-meta span { display: flex; align-items: center; gap: 0.4rem; }
+    .title-meta .icon {
+      width: 4px; height: 4px;
+      background: var(--text-dim);
+      border-radius: 50%;
+    }
+
+    /* ══════════════════════════════════════════════════
+       SCREEN 2 — BRIEF
+    ══════════════════════════════════════════════════ */
+    #screen-2 {
+      padding: 2rem;
+    }
+
+    .brief-inner {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .brief-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .brief-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--green);
+      font-weight: 700;
+      margin-bottom: 0.625rem;
+    }
+    .brief-title {
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    .brief-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.55;
+    }
+    .brief-subtitle strong { color: var(--text); font-weight: 700; }
+
+    .brief-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 0.875rem;
+      margin: 1.25rem 0;
+      min-height: 0;
+    }
+
+    .sector-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      cursor: pointer;
+      transition: all 250ms;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .sector-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--green), var(--green-2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 300ms;
+    }
+    .sector-card:hover {
+      border-color: var(--green);
+      background: var(--surface-2);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    }
+    .sector-card:hover::before { transform: scaleX(1); }
+    .sector-card.explored {
+      border-color: rgba(16,185,129,0.4);
+    }
+    .sector-card.explored::before { transform: scaleX(1); }
+
+    .sector-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      margin-bottom: 0.4rem;
+    }
+    .sector-card.explored .sector-num { color: var(--green); }
+
+    .sector-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+      line-height: 1.2;
+    }
+    .sector-tagline {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-bottom: 0.625rem;
+    }
+
+    .sector-stake {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .sector-tap {
+      font-size: 0.65rem;
+      color: var(--green);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 0.625rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      opacity: 0.8;
+    }
+    .sector-card.explored .sector-tap { opacity: 1; color: var(--green-2); }
+    .sector-card.explored .sector-tap::before {
+      content: '✓';
+      font-size: 0.8rem;
+    }
+
+    .brief-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.5rem;
+    }
+    .brief-progress {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+    .brief-progress strong { color: var(--green); font-weight: 800; }
+    .progress-pips {
+      display: flex;
+      gap: 0.25rem;
+    }
+    .pip {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--border-2);
+      transition: background 200ms;
+    }
+    .pip.on { background: var(--green); }
+
+
+    /* ══════════════════════════════════════════════════
+       SCREEN 3 — ALLOCATION
+    ══════════════════════════════════════════════════ */
+    #screen-3 { padding: 1.25rem 1.5rem; }
+
+    .alloc-inner {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .alloc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.875rem;
+      flex-wrap: wrap;
+    }
+    .alloc-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .alloc-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .alloc-instr {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .budget-display {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .budget-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.1rem;
+    }
+    .budget-stat-label {
+      font-size: 0.62rem;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .budget-stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      transition: color 200ms;
+    }
+    .budget-stat-value.complete { color: var(--green); }
+    .budget-stat-value.over     { color: var(--red); }
+    .budget-stat-value .unit {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      font-weight: 600;
+      margin-left: 0.15rem;
+    }
+
+    .progress-track {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--green-2));
+      border-radius: 2px;
+      transition: width 200ms ease, background 200ms;
+      box-shadow: 0 0 12px rgba(16,185,129,0.5);
+    }
+
+    .alloc-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 0.875rem;
+      min-height: 0;
+    }
+
+    .bucket-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.875rem 1rem;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 200ms, background 200ms;
+      min-height: 0;
+    }
+    .bucket-card:has(.bucket-slider:focus-visible) {
+      border-color: var(--green);
+    }
+    .bucket-card.has-value {
+      border-color: rgba(16,185,129,0.4);
+      background: linear-gradient(135deg, var(--surface) 0%, rgba(16,185,129,0.04) 100%);
+    }
+
+    .bucket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.2rem;
+    }
+    .bucket-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .bucket-pct-display {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0;
+      flex-shrink: 0;
+    }
+    .bucket-pct {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      transition: color 200ms;
+    }
+    .bucket-pct.nonzero { color: var(--green); }
+    .bucket-rval {
+      font-size: 0.63rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      margin-top: 0.15rem;
+    }
+    .bucket-card.has-value .bucket-rval { color: var(--text-muted); }
+
+    .bucket-desc {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-bottom: 0.625rem;
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .bucket-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+      margin-top: auto;
+    }
+    .bucket-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      background: var(--green);
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid var(--bg);
+      box-shadow: 0 0 0 2px var(--green), 0 2px 8px rgba(0,0,0,0.4);
+      transition: box-shadow 150ms, transform 100ms;
+      margin-top: -11px;
+    }
+    .bucket-slider::-webkit-slider-thumb:hover {
+      box-shadow: 0 0 0 2px var(--green), 0 0 0 8px var(--green-glow);
+      transform: scale(1.05);
+    }
+    .bucket-slider::-moz-range-thumb {
+      width: 28px; height: 28px;
+      background: var(--green);
+      border-radius: 50%;
+      border: 3px solid var(--bg);
+      cursor: pointer;
+      box-shadow: 0 0 0 2px var(--green);
+    }
+    .bucket-slider:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 2px var(--green), 0 0 0 10px rgba(16,185,129,0.45);
+    }
+
+    .alloc-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .alloc-hint {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+    .alloc-hint strong { color: var(--green); }
+
+
+    /* ══════════════════════════════════════════════════
+       SCREEN 4 — REVEAL
+    ══════════════════════════════════════════════════ */
+    #screen-4 { padding: 1.25rem 1.5rem; }
+
+    .reveal-inner {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .reveal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .reveal-title-block { flex: 1; min-width: 0; }
+    .reveal-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--green);
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .reveal-title {
+      font-size: clamp(1rem, 2.2vw, 1.4rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .score-display {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      background: linear-gradient(135deg, var(--surface), var(--surface-2));
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: var(--radius);
+      padding: 0.75rem 1.25rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .score-num {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      min-width: 1.2ch;
+      text-align: right;
+    }
+    .score-label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+    .score-label-top {
+      font-size: 0.75rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .score-label-bottom {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .reveal-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 0.875rem;
+      min-height: 0;
+    }
+
+    .reveal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.875rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity 500ms, transform 500ms;
+      min-height: 0;
+    }
+    .reveal-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-card.in-range  { border-color: rgba(16,185,129,0.35); }
+    .reveal-card.out-range { border-color: rgba(245,158,11,0.3);  }
+
+    .rc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .rc-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .rc-tag {
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 100px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .rc-tag.in  { background: rgba(16,185,129,0.18); color: var(--green-2); }
+    .rc-tag.out { background: rgba(245,158,11,0.18); color: var(--amber); }
+
+    .bar-outer {
+      position: relative;
+      height: 22px;
+      background: var(--surface-2);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .bar-expert-range {
+      position: absolute;
+      top: 0; bottom: 0;
+      background: rgba(16,185,129,0.15);
+      border-left:  2px solid rgba(16,185,129,0.55);
+      border-right: 2px solid rgba(16,185,129,0.55);
+    }
+    .bar-scholar-fill {
+      position: absolute;
+      top: 4px; bottom: 4px;
+      left: 0;
+      width: 0%;
+      border-radius: 3px;
+      transition: width 800ms cubic-bezier(0.34, 1.2, 0.64, 1);
+      min-width: 0;
+    }
+    .bar-scholar-fill.in  { background: var(--green); }
+    .bar-scholar-fill.out { background: var(--amber); }
+
+    .rc-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+    }
+    .rc-meta .your    { color: var(--text); font-weight: 700; }
+    .rc-meta .your.in  { color: var(--green); }
+    .rc-meta .your.out { color: var(--amber); }
+
+    .rc-insight {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-style: italic;
+      line-height: 1.5;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .reveal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+
+
+    /* ══════════════════════════════════════════════════
+       SCREEN 5 — CLOSING
+    ══════════════════════════════════════════════════ */
+    #screen-5 {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 50%, rgba(16,185,129,0.08) 0%, transparent 70%),
+        var(--bg);
+    }
+
+    .closing-wrap {
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .closing-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--green);
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+
+    .closing-line {
+      font-size: clamp(1.4rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.4;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+    .closing-line .hl {
+      background: linear-gradient(180deg, var(--green-2), var(--green));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .closing-rule {
+      width: 60px;
+      height: 2px;
+      background: var(--green);
+      margin: 1rem auto 2rem;
+      position: relative;
+    }
+    .closing-rule::before, .closing-rule::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+    .closing-rule::before { left: -16px; }
+    .closing-rule::after  { right: -16px; }
+
+    .closing-summary {
+      display: flex;
+      gap: 2.5rem;
+      margin-bottom: 2.5rem;
+      padding: 1.25rem 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .closing-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .closing-stat-num {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .closing-stat-label {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .closing-divider {
+      width: 1px;
+      background: var(--border);
+    }
+
+    /* ── Responsive: portrait/mobile ── */
+    @media (max-width: 900px), (orientation: portrait) {
+      html, body { overflow-y: auto; height: auto; min-height: 100%; }
+      .screen { position: relative; min-height: 100dvh; }
+      .stage  { position: relative; }
+
+      .brief-grid,
+      .alloc-grid,
+      .reveal-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+      }
+      .closing-summary { gap: 1.25rem; padding: 1rem 1.25rem; }
+      .alloc-header, .reveal-header { flex-direction: column; align-items: flex-start; }
+      .budget-display { width: 100%; justify-content: space-between; }
+      .score-display { width: 100%; justify-content: center; }
+    }
+
+    @media (max-width: 1100px) and (orientation: landscape) and (min-height: 500px) {
+      /* tighter spacing for medium landscape */
+      .sector-stake { -webkit-line-clamp: 3; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="ambient"></div>
+
+<div class="stage">
+
+<!-- ═══════════════════════════════════════
+     SCREEN 1 — TITLE
+═══════════════════════════════════════ -->
+<div id="screen-1" class="screen">
+  <div class="title-wrap">
+    <div class="title-eyebrow">
+      <span class="dot"></span>
+      Green Economy
+    </div>
+    <h1 class="title-logo">THE <em>VAULT</em></h1>
+    <div class="title-subtitle">A R1.5 trillion decision</div>
+    <div class="title-rule"></div>
+    <p class="title-tagline">
+      Six sectors. One budget. <strong>No perfect answer.</strong><br>
+      Today, you sit where the Presidential Climate Commission sits.
+    </p>
+    <button class="btn" onclick="goTo(2)">
+      Enter the Vault
+      <span class="arrow">→</span>
+    </button>
+    <div class="title-meta">
+      <span><span class="icon"></span>~90 seconds</span>
+      <span><span class="icon"></span>3 decisions</span>
+      <span><span class="icon"></span>1 budget</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 2 — BRIEF
+═══════════════════════════════════════ -->
+<div id="screen-2" class="screen">
+  <div class="brief-inner">
+    <div class="brief-header">
+      <div class="brief-eyebrow">The Brief</div>
+      <h2 class="brief-title">South Africa needs R1.5 trillion to make the just transition work.</h2>
+      <p class="brief-subtitle">
+        Six sectors are competing for that budget. <strong>Tap each one</strong> to see what's at stake — then you'll decide where the money goes.
+      </p>
+    </div>
+
+    <div class="brief-grid" id="brief-grid"></div>
+
+    <div class="brief-footer">
+      <div class="brief-progress">
+        <span><strong id="explored-count">0</strong> of 6 sectors explored</span>
+        <div class="progress-pips" id="brief-pips"></div>
+      </div>
+      <button class="btn" id="brief-continue" onclick="goTo(3)">
+        Make the call
+        <span class="arrow">→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 3 — ALLOCATION
+═══════════════════════════════════════ -->
+<div id="screen-3" class="screen">
+  <div class="alloc-inner">
+    <div class="alloc-header">
+      <div class="alloc-title-block">
+        <div class="alloc-title">Allocate the Budget</div>
+        <div class="alloc-instr">Move sliders to distribute R1.5 trillion. Total must reach 100%.</div>
+      </div>
+      <div class="budget-display">
+        <div class="budget-stat">
+          <div class="budget-stat-label">Allocated</div>
+          <div class="budget-stat-value" id="rand-display">R 0<span class="unit">bn</span></div>
+        </div>
+        <div class="budget-stat">
+          <div class="budget-stat-label">Of Budget</div>
+          <div class="budget-stat-value" id="pct-display">0<span class="unit">%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <div class="alloc-grid" id="alloc-grid"></div>
+
+    <div class="alloc-footer">
+      <div class="alloc-hint" id="alloc-hint">
+        <strong>Tip:</strong> Drag a slider down to free up budget for others.
+      </div>
+      <button class="btn" id="commit-btn" onclick="goTo(4)" disabled>
+        Commit my allocation
+        <span class="arrow">→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 4 — REVEAL
+═══════════════════════════════════════ -->
+<div id="screen-4" class="screen">
+  <div class="reveal-inner">
+    <div class="reveal-header">
+      <div class="reveal-title-block">
+        <div class="reveal-eyebrow">The Reveal</div>
+        <h2 class="reveal-title">Here's how your allocation compares to industry experts.</h2>
+      </div>
+      <div class="score-display">
+        <span class="score-num" id="score-num">0</span>
+        <div class="score-label">
+          <span class="score-label-top">of 6 within range</span>
+          <span class="score-label-bottom">Proximity Score</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal-grid" id="reveal-grid"></div>
+
+    <div class="reveal-footer">
+      <button class="btn" onclick="goTo(5)">
+        See the takeaway
+        <span class="arrow">→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 5 — CLOSING
+═══════════════════════════════════════ -->
+<div id="screen-5" class="screen">
+  <div class="closing-wrap">
+    <div class="closing-eyebrow">The Takeaway</div>
+    <p class="closing-line">
+      No government has got this perfectly right.<br>
+      <span class="hl">Every number you moved is still someone's job.</span>
+    </p>
+    <div class="closing-rule"></div>
+
+    <div class="closing-summary">
+      <div class="closing-stat">
+        <div class="closing-stat-num" id="final-score">0</div>
+        <div class="closing-stat-label">of 6 in range</div>
+      </div>
+      <div class="closing-divider"></div>
+      <div class="closing-stat">
+        <div class="closing-stat-num">R1.5T</div>
+        <div class="closing-stat-label">Allocated</div>
+      </div>
+      <div class="closing-divider"></div>
+      <div class="closing-stat">
+        <div class="closing-stat-num">6</div>
+        <div class="closing-stat-label">Sectors weighed</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /stage -->
+
+<script>
+  // ── Constants ─────────────────────────
+  const TOTAL_BUDGET_BN = 1500;  // R1.5 trillion in billions
+
+  // ── State ─────────────────────────────
+  let data    = null;
+  let allocs  = [];
+  let explored = new Set();
+  let currentScreen = 1;
+
+  // ── Sector context (for brief screen) ─
+  const sectorContext = {
+    renewable: "The cheapest energy in human history. South Africa has more sun and wind than almost anywhere on Earth — but the grid still runs on coal.",
+    hydrogen:  "Use renewable power to split water into hydrogen, then export it. Could be SA's next big export market — but it doesn't fully exist yet.",
+    skills:    "Every solar farm needs technicians. Every turbine needs engineers. Without trained workers, the hardware sits idle.",
+    community: "Mpumalanga has 90,000 coal jobs. When the mines close, what happens to those families? This bucket pays for that.",
+    storage:   "Wind doesn't blow at night. Sun doesn't shine in winter. Batteries and grid storage turn intermittent power into reliable power.",
+    ev:        "SA exports 600,000 cars a year. If they stay petrol, that market shrinks. If they go electric, SA becomes a 2040 export hub."
+  };
+
+  // ── Boot ──────────────────────────────
+  async function boot() {
+    try {
+      const res = await fetch('./vault-data.json');
+      data = await res.json();
+    } catch {
+      data = getFallbackData();
+    }
+    allocs = new Array(data.buckets.length).fill(0);
+    buildBriefGrid();
+    buildAllocGrid();
+    goTo(1);
+  }
+
+  // ── Navigation ────────────────────────
+  function goTo(n) {
+    const prev = document.querySelector('.screen.active');
+    const next = document.getElementById(`screen-${n}`);
+    if (!next) return;
+
+    if (prev) {
+      prev.classList.remove('visible');
+      setTimeout(() => prev.classList.remove('active'), 350);
+    }
+    setTimeout(() => {
+      next.classList.add('active');
+      requestAnimationFrame(() => next.classList.add('visible'));
+    }, prev ? 200 : 0);
+
+    currentScreen = n;
+    if (n === 4) renderReveal();
+    if (n === 5) renderClosing();
+  }
+
+  // ── Brief grid ────────────────────────
+  function buildBriefGrid() {
+    const grid = document.getElementById('brief-grid');
+    grid.innerHTML = data.buckets.map((b, i) => `
+      <div class="sector-card" data-idx="${i}" onclick="markExplored(${i})">
+        <div class="sector-num">SECTOR 0${i + 1}</div>
+        <div class="sector-name">${esc(b.label)}</div>
+        <div class="sector-tagline">${esc(b.description)}</div>
+        <div class="sector-stake">${esc(sectorContext[b.id] || '')}</div>
+        <div class="sector-tap">Read</div>
+      </div>
+    `).join('');
+
+    const pips = document.getElementById('brief-pips');
+    pips.innerHTML = data.buckets.map((_, i) => `<div class="pip" id="pip-${i}"></div>`).join('');
+  }
+
+  function markExplored(i) {
+    explored.add(i);
+    document.querySelector(`.sector-card[data-idx="${i}"]`).classList.add('explored');
+    document.getElementById(`pip-${i}`).classList.add('on');
+    document.getElementById('explored-count').textContent = explored.size;
+  }
+
+  // ── Allocation grid ───────────────────
+  function buildAllocGrid() {
+    const grid = document.getElementById('alloc-grid');
+    grid.innerHTML = data.buckets.map((b, i) => `
+      <div class="bucket-card" id="card-${i}">
+        <div class="bucket-top">
+          <div class="bucket-label">${esc(b.label)}</div>
+          <div class="bucket-pct-display">
+            <div class="bucket-pct" id="pct-${i}">0%</div>
+            <div class="bucket-rval" id="rval-${i}">R 0bn</div>
+          </div>
+        </div>
+        <div class="bucket-desc">${esc(b.description)}</div>
+        <input
+          type="range"
+          class="bucket-slider"
+          id="slider-${i}"
+          min="0" max="100" step="1" value="0"
+          aria-label="${esc(b.label)} allocation — 0%"
+          oninput="onSlide(${i}, +this.value)"
+          onkeydown="onKey(event, ${i})"
+        >
+      </div>
+    `).join('');
+  }
+
+  // ── Slider interaction ────────────────
+  function onKey(e, i) {
+    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)) {
+      setTimeout(() => onSlide(i, allocs[i]), 0);
+    }
+  }
+
+  function onSlide(idx, raw) {
+    const proposed = clamp(Math.round(raw), 0, 100);
+    const delta = proposed - allocs[idx];
+    if (delta === 0) return;
+
+    if (delta > 0) {
+      const poolLeft = 100 - total();
+      if (delta <= poolLeft) {
+        allocs[idx] = proposed;
+      } else {
+        const fromPool   = poolLeft;
+        const needOthers = delta - fromPool;
+        const others     = getOthers(idx);
+        const oTotal     = others.reduce((s, o) => s + allocs[o], 0);
+
+        if (oTotal >= needOthers) {
+          allocs[idx] = proposed;
+          distribute(needOthers, others);
+        } else {
+          allocs[idx] = allocs[idx] + fromPool + oTotal;
+          others.forEach(o => { allocs[o] = 0; });
+        }
+      }
+    } else {
+      allocs[idx] = proposed;
+    }
+    syncUI();
+  }
+
+  function distribute(taken, indices) {
+    const cur = indices.map(i => allocs[i]);
+    const sum = cur.reduce((s, v) => s + v, 0);
+    if (sum === 0) return;
+
+    let remainder = taken;
+    indices.forEach((idx, j) => {
+      const isLast = j === indices.length - 1;
+      const share  = isLast ? remainder : Math.round((cur[j] / sum) * taken);
+      const actual = Math.min(cur[j], share);
+      allocs[idx] = cur[j] - actual;
+      remainder  -= actual;
+    });
+    if (remainder > 0) {
+      for (const idx of indices) {
+        if (allocs[idx] >= remainder) { allocs[idx] -= remainder; break; }
+      }
+    }
+  }
+
+  // ── Sync allocation UI ────────────────
+  function syncUI() {
+    const t = total();
+
+    data.buckets.forEach((b, i) => {
+      const slider = document.getElementById(`slider-${i}`);
+      const pct    = document.getElementById(`pct-${i}`);
+      const rval   = document.getElementById(`rval-${i}`);
+      const card   = document.getElementById(`card-${i}`);
+      if (!slider) return;
+      slider.value = allocs[i];
+      slider.setAttribute('aria-label', `${b.label} allocation — ${allocs[i]}%`);
+      pct.textContent  = `${allocs[i]}%`;
+      pct.className    = 'bucket-pct' + (allocs[i] > 0 ? ' nonzero' : '');
+      const rValBn     = Math.round(TOTAL_BUDGET_BN * allocs[i] / 100);
+      rval.textContent = `R ${rValBn}bn`;
+      card.classList.toggle('has-value', allocs[i] > 0);
+    });
+
+    const randDisp = document.getElementById('rand-display');
+    const pctDisp  = document.getElementById('pct-display');
+    const fill     = document.getElementById('progress-fill');
+    const btn      = document.getElementById('commit-btn');
+
+    const allocBn = Math.round(TOTAL_BUDGET_BN * t / 100);
+    randDisp.innerHTML = `R ${allocBn.toLocaleString()}<span class="unit">bn</span>`;
+    pctDisp.innerHTML  = `${t}<span class="unit">%</span>`;
+
+    const cls = t === 100 ? ' complete' : t > 100 ? ' over' : '';
+    randDisp.className = 'budget-stat-value' + cls;
+    pctDisp.className  = 'budget-stat-value' + cls;
+
+    fill.style.width = `${Math.min(t, 100)}%`;
+    btn.disabled = t !== 100;
+  }
+
+  // ── Reveal ────────────────────────────
+  function renderReveal() {
+    const grid = document.getElementById('reveal-grid');
+    let inRange = 0;
+
+    grid.innerHTML = data.buckets.map((b, i) => {
+      const pct    = allocs[i];
+      const inside = pct >= b.expertMin && pct <= b.expertMax;
+      if (inside) inRange++;
+      const cls    = inside ? 'in' : 'out';
+      const tag    = inside ? '✓ In range' : 'Outside';
+      const expL   = b.expertMin;
+      const expW   = b.expertMax - b.expertMin;
+
+      return `
+        <div class="reveal-card ${inside ? 'in-range' : 'out-range'}" id="rc-${i}">
+          <div class="rc-top">
+            <div class="rc-label">${esc(b.label)}</div>
+            <span class="rc-tag ${cls}">${tag}</span>
+          </div>
+          <div class="bar-outer">
+            <div class="bar-expert-range" style="left:${expL}%;width:${expW}%"></div>
+            <div class="bar-scholar-fill ${cls}" id="bar-${i}"></div>
+          </div>
+          <div class="rc-meta">
+            <span>You: <span class="your ${cls}">${pct}%</span></span>
+            <span>Experts: ${b.expertMin}–${b.expertMax}%</span>
+          </div>
+          <div class="rc-insight">${esc(b.insightLine)}</div>
+        </div>
+      `;
+    }).join('');
+
+    // Animate score counter
+    animateCount(document.getElementById('score-num'), 0, inRange, 1000);
+
+    // Stagger card reveals
+    data.buckets.forEach((_, i) => {
+      setTimeout(() => {
+        const card = document.getElementById(`rc-${i}`);
+        const bar  = document.getElementById(`bar-${i}`);
+        if (card) card.classList.add('visible');
+        setTimeout(() => { if (bar) bar.style.width = `${allocs[i]}%`; }, 100);
+      }, 150 + i * 100);
+    });
+
+    // Save score for closing
+    window._score = inRange;
+  }
+
+  // ── Closing ───────────────────────────
+  function renderClosing() {
+    const score = window._score || 0;
+    animateCount(document.getElementById('final-score'), 0, score, 800);
+  }
+
+  // ── Utils ─────────────────────────────
+  function total()        { return allocs.reduce((s, v) => s + v, 0); }
+  function clamp(v, a, b) { return Math.min(Math.max(v, a), b); }
+  function getOthers(idx) { return allocs.map((_, i) => i).filter(i => i !== idx && allocs[i] > 0); }
+  function esc(str)       { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function animateCount(el, from, to, dur) {
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min((now - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(from + (to - from) * eased);
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // ── Fallback ──────────────────────────
+  function getFallbackData() {
+    return {
+      buckets: [
+        { id:"renewable", label:"Renewable Energy",            description:"Solar + wind power generation",                expertMin:30, expertMax:45, insightLine:"Everyone puts most of their money here. The question is whether that\u2019s vision or just the only thing they\u2019ve heard of." },
+        { id:"hydrogen",  label:"Green Hydrogen",              description:"Turning SA\u2019s sun and wind into an export", expertMin:15, expertMax:25, insightLine:"SA has more sun and wind than almost anywhere on Earth. Green hydrogen turns that into an export. It doesn\u2019t exist at scale yet \u2014 someone has to build it." },
+        { id:"skills",    label:"Skills & Jobs Training",      description:"Retraining workers for the new economy",        expertMin:5,  expertMax:12, insightLine:"Every turbine needs an engineer. Every solar farm needs a technician. The hardware is useless without the people." },
+        { id:"community", label:"Community Transition Support", description:"Supporting coal communities through the shift", expertMin:4,  expertMax:10, insightLine:"500,000 people work in coal. The transition happens with them or against them. This bucket decides which." },
+        { id:"storage",   label:"Energy Storage",              description:"Batteries and grid-scale storage",              expertMin:10, expertMax:20, insightLine:"Renewable energy only works when the sun isn\u2019t shining and the wind isn\u2019t blowing. This is what makes it reliable. Most people forget it exists." },
+        { id:"ev",        label:"EV Manufacturing",            description:"Converting SA\u2019s car industry to electric",  expertMin:5,  expertMax:15, insightLine:"SA makes 600,000 cars a year. If those stay petrol, the transition stalls. If they go electric, SA becomes an export hub. This bet is about 2040, not 2026." }
+      ],
+      lastUpdated: "2026-04",
+      source: "Industry expert consensus"
+    };
+  }
+
+  boot();
+</script>
+</body>
+</html>
